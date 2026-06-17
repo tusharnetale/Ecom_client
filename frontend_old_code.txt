@@ -1,0 +1,279 @@
+import { useEffect, useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import {
+  getProducts,
+  deleteProduct,
+  updateProduct,
+} from "../../redux/slices/productSlice";
+
+const ManageProducts = () => {
+  const dispatch = useDispatch();
+  const { products } = useSelector((state) => state.product);
+
+  const [editId, setEditId] = useState(null);
+  const [form, setForm] = useState({
+    name: "",
+    price: "",
+    stock: "",
+  });
+
+  useEffect(() => {
+    dispatch(getProducts())
+      .unwrap()
+      .then((res) => console.log("API SUCCESS:", res))
+      .catch((err) => console.log("API ERROR:", err));
+  }, [dispatch]);
+
+  const handleEdit = (p) => {
+    setEditId(p._id);
+    setForm({
+      name: p.name,
+      price: p.price,
+      stock: p.stock,
+    });
+  };
+
+  const handleUpdate = () => {
+    dispatch(updateProduct({ id: editId, data: form }));
+    setEditId(null);
+  };
+
+  return (
+  <div className="p-6 bg-gray-100 min-h-screen">
+    <h2 className="text-2xl font-bold mb-6">
+      Total Products: {products.length}
+    </h2>
+
+    {products.length === 0 && (
+      <p className="text-red-500">No products found</p>
+    )}
+
+    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+      {products.map((p) => (
+        <div
+          key={p._id}
+          className="bg-white p-4 rounded-lg shadow hover:shadow-lg transition"
+        >
+          {editId === p._id ? (
+            <>
+              <input
+                className="border p-2 mb-2 w-full rounded"
+                value={form.name}
+                onChange={(e) =>
+                  setForm({ ...form, name: e.target.value })
+                }
+              />
+
+              <input
+                className="border p-2 mb-2 w-full rounded"
+                value={form.price}
+                onChange={(e) =>
+                  setForm({ ...form, price: e.target.value })
+                }
+              />
+
+              <input
+                className="border p-2 mb-2 w-full rounded"
+                value={form.stock}
+                onChange={(e) =>
+                  setForm({ ...form, stock: e.target.value })
+                }
+              />
+
+              <button
+                onClick={handleUpdate}
+                className="bg-green-500 text-white px-3 py-1 rounded w-full"
+              >
+                Save
+              </button>
+            </>
+          ) : (
+            <>
+              <h3 className="text-lg font-semibold">{p.name}</h3>
+
+              <p className="text-gray-600">₹ {p.price}</p>
+              <p className="text-gray-500 text-sm mb-3">
+                Stock: {p.stock}
+              </p>
+
+              <div className="flex gap-2">
+                <button
+                  onClick={() => handleEdit(p)}
+                  className="bg-yellow-400 px-3 py-1 rounded text-sm"
+                >
+                  Edit
+                </button>
+
+                <button
+                  onClick={() => dispatch(deleteProduct(p._id))}
+                  className="bg-red-500 text-white px-3 py-1 rounded text-sm"
+                >
+                  Delete
+                </button>
+              </div>
+            </>
+          )}
+        </div>
+      ))}
+    </div>
+  </div>
+);
+};
+
+export default ManageProducts;
+
+
+// wishlis list is working on this code 
+
+
+
+
+import { useEffect } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import { getProducts } from "../../redux/slices/productSlice";
+import { addWishlist } from "../../redux/slices/userSlice";
+import { buyProduct } from "../../redux/slices/orderSlice";
+import { useNavigate } from "react-router-dom";
+
+const Home = () => {
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
+  const { products } = useSelector((state) => state.product);
+
+  useEffect(() => {
+    dispatch(getProducts());
+  }, [dispatch]);
+
+  return (
+    <div className="p-4 grid grid-cols-4 gap-6 bg-gray-100 min-h-screen">
+      {products.map((p) => (
+        <div key={p._id} className="bg-white rounded shadow p-3">
+
+          <img
+            src={p.images?.[0]}
+            alt={p.name}
+            className="w-full h-40 object-cover rounded"
+          />
+
+          <h3 className="font-semibold mt-2">{p.name}</h3>
+          <p className="text-green-600 font-bold">₹{p.price}</p>
+
+          <div className="flex gap-2 mt-3">
+
+            {/* ❤️ Wishlist */}
+            <button
+              onClick={() => {
+                dispatch(addWishlist(p._id));
+                navigate("/wishlist");
+              }}
+              className="bg-pink-500 text-white flex-1 py-1 rounded"
+            >
+              ❤️
+            </button>
+
+            {/* 🛒 Buy */}
+            <button
+              onClick={() => {
+                dispatch(
+                  buyProduct({
+                    productId: p._id,
+                    quantity: 1,
+                  })
+                );
+                navigate("/orders");
+              }}
+              className="bg-yellow-400 flex-1 py-1 rounded"
+            >
+              Buy
+            </button>
+
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+};
+
+export default Home;
+
+
+/// add to cart add add and remove product also work but add to wishlist not working 
+
+
+// import { useEffect } from "react";
+// import { useDispatch, useSelector } from "react-redux";
+// import { getProducts } from "../../redux/slices/productSlice";
+// import { addToCart } from "../../redux/slices/cartSlice";
+// import { addWishlist, removeWishlist } from "../../redux/slices/userSlice";
+// import { useNavigate } from "react-router-dom";
+
+// const Home = () => {
+//   const dispatch = useDispatch();
+//   const navigate = useNavigate();
+
+//   const { products } = useSelector((state) => state.product);
+//   const { wishlist } = useSelector((state) => state.user || {}); // ✅ safe
+
+//   useEffect(() => {
+//     dispatch(getProducts());
+//   }, [dispatch]);
+
+//   // ✅ check if product is in wishlist
+//   const isInWishlist = (id) => {
+//     return wishlist?.some((item) => item._id === id);
+//   };
+
+//   return (
+//     <div className="p-4 grid grid-cols-4 gap-6 bg-gray-100 min-h-screen">
+//       {products.map((p) => (
+//         <div key={p._id} className="bg-white p-3 rounded shadow relative">
+
+//           {/* ❤️ HEART ICON */}
+//           <button
+//             onClick={() => {
+//               if (isInWishlist(p._id)) {
+//                 dispatch(removeWishlist(p._id));
+//               } else {
+//                 dispatch(addWishlist(p._id));
+//               }
+//             }}
+//             className="absolute top-2 right-2 text-xl"
+//           >
+//             {isInWishlist(p._id) ? "❤️" : "🤍"}
+//           </button>
+
+//           {/* IMAGE */}
+//           <img
+//             src={p.images?.[0]}
+//             className="w-full h-40 object-cover"
+//           />
+
+//           {/* NAME */}
+//           <h3 className="font-semibold mt-2">{p.name}</h3>
+
+//           {/* PRICE */}
+//           <p className="text-green-600 font-bold">₹{p.price}</p>
+
+//           {/* ADD TO CART */}
+//           <button
+//             onClick={() => dispatch(addToCart(p))}
+//             className="bg-blue-500 text-white w-full py-1 mt-2 rounded"
+//           >
+//             Add to Cart
+//           </button>
+
+//           {/* GO TO CART */}
+//           <button
+//             onClick={() => navigate("/cart")}
+//             className="bg-yellow-400 w-full py-1 mt-2 rounded"
+//           >
+//             Go to Cart
+//           </button>
+
+//         </div>
+//       ))}
+//     </div>
+//   );
+// };
+
+// export default Home;
