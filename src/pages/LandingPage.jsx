@@ -29,25 +29,7 @@ const LandingPage = () => {
 
         {/* Menu */}
         <div className="hidden md:flex items-center gap-8 text-gray-700 font-medium">
-          {/* <div className="flex items-center gap-2 cursor-pointer hover:text-orange-500">
-            <Home size={18} />
-            Home
-          </div> */}
-
-          {/* <div className="flex items-center gap-2 cursor-pointer hover:text-orange-500">
-            <Package size={18} />
-            Products
-          </div> */}
-
-          {/* <div className="flex items-center gap-2 cursor-pointer hover:text-orange-500">
-            <Tag size={18} />
-            Pricing
-          </div> */}
-
-          {/* <div className="flex items-center gap-2 cursor-pointer hover:text-orange-500">
-            <Heart size={18} />
-            Wishlist
-          </div> */}
+        
         </div>
 
         {/* Button */}
@@ -124,7 +106,7 @@ const LandingPage = () => {
           {/* MAIN IMAGE */}
           <div className="rounded-3xl overflow-hidden shadow-xl">
             <img
-              src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f"
+              src="https://images.stockcake.com/public/f/1/1/f112aab3-e5db-4835-a02e-ab5d315173ec_large/kids-playing-soccer-stockcake.jpg"
               alt="hero"
               className="w-full h-125 object-cover"
             />
@@ -133,16 +115,16 @@ const LandingPage = () => {
           {/* FLOATING PRODUCT CARD */}
           <div className="absolute -left-10 top-10 bg-white p-5 rounded-2xl shadow-xl w-55">
             <p className="text-sm text-orange-500 font-semibold">
-              Nike Zoom Overpower
+              Best shoping experience for your kids
             </p>
 
             <img
-              src="https://images.unsplash.com/photo-1542291026-7eec264c27ff"
+              src="https://thumbs.dreamstime.com/b/kids-girls-engaging-daycare-two-toddler-children-playing-educational-toys-kindergarten-109927653.jpg"
               alt="shoe"
               className="w-full h-32 object-cover rounded-xl my-3"
             />
 
-            <h3 className="text-2xl font-bold">$55.00</h3>
+            <h3 className="text-2xl font-bold"></h3>
           </div>
         </div>
       </section>
